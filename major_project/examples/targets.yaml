@@ -1,0 +1,84 @@
+# Multi-Target DDoS Protection Configuration
+# This file configures multiple web applications for monitoring across different AWS regions and accounts
+
+regions:
+  us-east-1:
+    vpc_ids:
+      - vpc-08678fdd62e6bbc2d
+      - vpc-1234567890abcdef0
+    flow_logs_groups:
+      - /aws/vpc/flowlogs-us-east-1
+    targets:
+      calculator_app:
+        name: "Calculator Web App"
+        instance_id: "i-02fdd343671fbf558"
+        private_ip: "10.0.0.5"
+        public_ip: "3.238.134.197"
+        vpc_id: "vpc-08678fdd62e6bbc2d"
+        ports: [80, 443]
+        description: "Main calculator application"
+        tags:
+          Environment: "production"
+          Type: "web"
+          Application: "calculator"
+        enabled: true
+        custom_thresholds:
+          per_ip_conn_threshold: 500
+          unique_src_threshold: 2000
+      
+      api_service:
+        name: "API Service"
+        instance_id: "i-0987654321fedcba0"
+        private_ip: "10.0.1.100"
+        public_ip: "54.123.45.67"
+        vpc_id: "vpc-1234567890abcdef0"
+        ports: [80, 443, 8080]
+        description: "REST API service"
+        tags:
+          Environment: "production"
+          Type: "api"
+          Service: "backend"
+        enabled: true
+
+  us-west-2:
+    vpc_ids:
+      - vpc-abcdef1234567890
+    flow_logs_groups:
+      - /aws/vpc/flowlogs-us-west-2
+    targets:
+      web_frontend:
+        name: "Web Frontend"
+        instance_id: "i-abcdef1234567890"
+        private_ip: "10.1.0.10"
+        public_ip: "34.56.78.90"
+        vpc_id: "vpc-abcdef1234567890"
+        ports: [80, 443]
+        description: "Frontend web application"
+        tags:
+          Environment: "production"
+          Type: "web"
+          Tier: "frontend"
+        enabled: true
+
+  eu-west-1:
+    vpc_ids:
+      - vpc-fedcba0987654321
+    flow_logs_groups:
+      - /aws/vpc/flowlogs-eu-west-1
+    targets:
+      europe_api:
+        name: "Europe API"
+        instance_id: "i-fedcba0987654321"
+        private_ip: "10.2.0.50"
+        public_ip: "18.234.56.78"
+        vpc_id: "vpc-fedcba0987654321"
+        ports: [80, 443, 9000]
+        description: "European API endpoint"
+        tags:
+          Environment: "production"
+          Type: "api"
+          Region: "europe"
+        enabled: true
+        custom_thresholds:
+          per_ip_conn_threshold: 300
+          unique_src_threshold: 1500

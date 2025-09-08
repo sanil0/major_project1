@@ -1,0 +1,15 @@
+# Additional requirements for service deployment
+flask-cors==5.0.0
+prometheus-client==0.21.0
+redis==5.0.8
+psycopg2-binary==2.9.9
+gunicorn==21.2.0
+celery==5.3.6
+stripe==10.12.0
+sendgrid==6.11.0
+pyjwt==2.9.0
+cryptography==43.0.3
+requests-oauthlib==2.0.0
+sqlalchemy==2.0.25
+alembic==1.13.3
+marshmallow==3.22.0
