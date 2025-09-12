@@ -1,84 +1,152 @@
-# Multi-Target DDoS Protection Configuration
-# This file configures multiple web applications for monitoring across different AWS regions and accounts
+# DDoS Guard Proxy Routes Configuration
+# This file defines backend applications that can be protected by the proxy
+# The proxy can route to backends in ANY VPC, AWS account, or external location
 
-regions:
-  us-east-1:
-    vpc_ids:
-      - vpc-08678fdd62e6bbc2d
-      - vpc-1234567890abcdef0
-    flow_logs_groups:
-      - /aws/vpc/flowlogs-us-east-1
-    targets:
-      calculator_app:
-        name: "Calculator Web App"
-        instance_id: "i-02fdd343671fbf558"
-        private_ip: "10.0.0.5"
-        public_ip: "3.238.134.197"
-        vpc_id: "vpc-08678fdd62e6bbc2d"
-        ports: [80, 443]
-        description: "Main calculator application"
-        tags:
-          Environment: "production"
-          Type: "web"
-          Application: "calculator"
-        enabled: true
-        custom_thresholds:
-          per_ip_conn_threshold: 500
-          unique_src_threshold: 2000
-      
-      api_service:
-        name: "API Service"
-        instance_id: "i-0987654321fedcba0"
-        private_ip: "10.0.1.100"
-        public_ip: "54.123.45.67"
-        vpc_id: "vpc-1234567890abcdef0"
-        ports: [80, 443, 8080]
-        description: "REST API service"
-        tags:
-          Environment: "production"
-          Type: "api"
-          Service: "backend"
-        enabled: true
+routes:
+  # Route 1: Main web application
+  - domain: "calculator.example.com"
+    path_prefix: "/"
+    backends:
+      - name: "Calculator App Primary"
+        host: "10.0.0.5"    # Private IP - VPC A
+        port: 80
+        protocol: "http"
+        health_check_path: "/health"
+        weight: 100
+        
+      - name: "Calculator App Secondary"
+        host: "3.238.134.197"  # Public IP fallback
+        port: 80
+        protocol: "http"
+        health_check_path: "/health"
+        weight: 50
+        
+    load_balance_method: "round_robin"
+    rate_limit_rps: 1000
+    enabled: true
 
-  us-west-2:
-    vpc_ids:
-      - vpc-abcdef1234567890
-    flow_logs_groups:
-      - /aws/vpc/flowlogs-us-west-2
-    targets:
-      web_frontend:
-        name: "Web Frontend"
-        instance_id: "i-abcdef1234567890"
-        private_ip: "10.1.0.10"
-        public_ip: "34.56.78.90"
-        vpc_id: "vpc-abcdef1234567890"
-        ports: [80, 443]
-        description: "Frontend web application"
-        tags:
-          Environment: "production"
-          Type: "web"
-          Tier: "frontend"
-        enabled: true
+  # Route 2: API service in different VPC
+  - domain: "api.example.com"
+    path_prefix: "/"
+    backends:
+      - name: "API Service VPC B"
+        host: "10.0.1.100"   # Private IP - VPC B  
+        port: 8080
+        protocol: "http"
+        health_check_path: "/api/health"
+        weight: 100
+        timeout: 60
+        
+      - name: "API Service Public"
+        host: "54.123.45.67"  # Public IP
+        port: 8080 
+        protocol: "http"
+        health_check_path: "/api/health"
+        weight: 80
+        
+    load_balance_method: "least_connections"
+    custom_headers:
+      X-API-Version: "v1.0"
+    rate_limit_rps: 500
+    enabled: true
 
-  eu-west-1:
-    vpc_ids:
-      - vpc-fedcba0987654321
-    flow_logs_groups:
-      - /aws/vpc/flowlogs-eu-west-1
-    targets:
-      europe_api:
-        name: "Europe API"
-        instance_id: "i-fedcba0987654321"
-        private_ip: "10.2.0.50"
-        public_ip: "18.234.56.78"
-        vpc_id: "vpc-fedcba0987654321"
-        ports: [80, 443, 9000]
-        description: "European API endpoint"
-        tags:
-          Environment: "production"
-          Type: "api"
-          Region: "europe"
-        enabled: true
-        custom_thresholds:
-          per_ip_conn_threshold: 300
-          unique_src_threshold: 1500
+  # Route 3: Frontend in different region/VPC
+  - domain: "frontend.example.com"
+    path_prefix: "/"
+    backends:
+      - name: "Frontend West Coast"
+        host: "10.1.0.10"     # Private IP - VPC C (us-west-2)
+        port: 80
+        protocol: "http"
+        health_check_path: "/health"
+        weight: 100
+        
+      - name: "Frontend Public"
+        host: "34.56.78.90"   # Public IP
+        port: 80
+        protocol: "http" 
+        health_check_path: "/health"
+        weight: 75
+        
+    load_balance_method: "weighted"
+    rate_limit_rps: 1500
+    enabled: true
+
+  # Route 4: European API (different region)
+  - domain: "eu-api.example.com"
+    path_prefix: "/"
+    backends:
+      - name: "Europe API Server"
+        host: "10.2.0.50"     # Private IP - VPC D (eu-west-1)
+        port: 9000
+        protocol: "http"
+        health_check_path: "/api/health"
+        weight: 100
+        timeout: 90  # Higher timeout for cross-region
+        
+      - name: "Europe API Public"
+        host: "18.234.56.78"  # Public IP
+        port: 9000
+        protocol: "http"
+        health_check_path: "/api/health"
+        weight: 60
+        
+    load_balance_method: "round_robin"
+    custom_headers:
+      X-Region: "eu-west-1"
+      X-API-Version: "v2.0"
+    rate_limit_rps: 300
+    enabled: true
+
+  # Route 5: Cross-account service
+  - domain: "partner-api.example.com"
+    path_prefix: "/partner/"
+    backends:
+      - name: "Partner Service"
+        host: "partner-api.partner-company.com"  # External hostname
+        port: 443
+        protocol: "https"
+        health_check_path: "/health"
+        ssl_verify: true
+        headers:
+          Authorization: "Bearer partner-token"
+        weight: 100
+        
+    load_balance_method: "round_robin"
+    ssl_required: true
+    rate_limit_rps: 200
+    enabled: true
+
+# Global configuration
+global_config:
+  # Default backend settings
+  default_timeout: 30
+  default_health_check_interval: 30
+  default_health_check_timeout: 5
+  
+  # Security settings  
+  block_suspicious_countries: true
+  suspicious_countries: ["CN", "RU", "KP", "IR"]
+  
+  # Rate limiting
+  global_rate_limit: 10000  # requests per minute
+  
+  # Challenge settings
+  enable_js_challenge: true
+  challenge_difficulty: "medium"
+  
+# Notes:
+# 1. This proxy can protect applications in ANY location:
+#    - Different VPCs in same account
+#    - Different AWS accounts 
+#    - Different AWS regions
+#    - External services/APIs
+#    - On-premises applications (if network connectivity exists)
+#
+# 2. Network connectivity requirements:
+#    - Private IPs: Requires VPC peering, Transit Gateway, or VPN
+#    - Public IPs: Work from anywhere
+#    - Hostnames: Resolved via DNS
+#
+# 3. The proxy acts as a standalone service that can be deployed anywhere
+#    and protect applications regardless of their location

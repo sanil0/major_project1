@@ -1,0 +1,34 @@
+routes:
+- backends:
+  - health_check_path: /health
+    host: 10.0.1.100
+    name: Web Server 1
+    port: 80
+    protocol: http
+    weight: 100
+  - health_check_path: /health
+    host: 10.0.2.100
+    name: Web Server 2
+    port: 80
+    protocol: http
+    weight: 100
+  domain: example.com
+  enabled: true
+  load_balance_method: round_robin
+  path_prefix: /
+  rate_limit_rps: 1000
+  ssl_required: false
+- backends:
+  - health_check_path: /health
+    host: 10.0.3.100
+    name: API Server
+    port: 8000
+    protocol: http
+    weight: 100
+  custom_headers:
+    X-API-Version: '1.0'
+  domain: api.example.com
+  enabled: true
+  load_balance_method: round_robin
+  path_prefix: /
+  rate_limit_rps: 500

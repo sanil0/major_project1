@@ -2,62 +2,100 @@ from __future__ import annotations
 
 import os
 from typing import Dict, List, Optional
+from dataclasses import dataclass
 
-# Core AWS configuration
-AWS_REGION: str = os.getenv("AWS_REGION", "us-east-1")
-TARGET_VPC_ID: str = os.getenv("TARGET_VPC_ID", "vpc-08678fdd62e6bbc2d")
-TARGET_INSTANCE_ID: str = os.getenv("TARGET_INSTANCE_ID", "i-02fdd343671fbf558")
-TARGET_PRIVATE_IP: str = os.getenv("TARGET_PRIVATE_IP", "10.0.0.5")
 
-# Ports monitored for HTTP/HTTPS
-MONITORED_PORTS: List[int] = [80, 443]
+@dataclass
+class ProxyConfig:
+    """Configuration for the DDoS Guard Proxy System"""
+    
+    # Core proxy settings
+    proxy_host: str = "0.0.0.0"
+    proxy_port: int = 80
+    proxy_ssl_port: int = 443
+    ssl_cert_path: Optional[str] = None
+    ssl_key_path: Optional[str] = None
+    
+    # Dashboard settings
+    dashboard_host: str = "127.0.0.1"
+    dashboard_port: int = 5000
+    dashboard_enabled: bool = True
+    
+    # Security settings
+    secret_key: str = "your-secret-key-here"
+    
+    # Performance settings
+    max_concurrent_connections: int = 10000
+    request_timeout: int = 30
+    backend_timeout: int = 30
+    
+    # Logging
+    log_level: str = "INFO"
+    access_log_enabled: bool = True
+    
+    def __post_init__(self):
+        # Load from environment variables
+        self.proxy_host = os.getenv("PROXY_HOST", self.proxy_host)
+        self.proxy_port = int(os.getenv("PROXY_PORT", str(self.proxy_port)))
+        self.proxy_ssl_port = int(os.getenv("PROXY_SSL_PORT", str(self.proxy_ssl_port)))
+        self.ssl_cert_path = os.getenv("SSL_CERT_PATH", self.ssl_cert_path)
+        self.ssl_key_path = os.getenv("SSL_KEY_PATH", self.ssl_key_path)
+        
+        self.dashboard_host = os.getenv("DASHBOARD_HOST", self.dashboard_host)
+        self.dashboard_port = int(os.getenv("DASHBOARD_PORT", str(self.dashboard_port)))
+        self.dashboard_enabled = os.getenv("DASHBOARD_ENABLED", "true").lower() == "true"
+        
+        self.secret_key = os.getenv("SECRET_KEY", self.secret_key)
+        
+        self.max_concurrent_connections = int(os.getenv("MAX_CONCURRENT_CONNECTIONS", str(self.max_concurrent_connections)))
+        self.request_timeout = int(os.getenv("REQUEST_TIMEOUT", str(self.request_timeout)))
+        self.backend_timeout = int(os.getenv("BACKEND_TIMEOUT", str(self.backend_timeout)))
+        
+        self.log_level = os.getenv("LOG_LEVEL", self.log_level)
+        self.access_log_enabled = os.getenv("ACCESS_LOG_ENABLED", "true").lower() == "true"
 
-# Allowlist IPs (e.g., mobile IPs). Accepts single IPs or CIDRs.
-ALLOWLIST_IPS: List[str] = [
-    os.getenv("MOBILE_IP_PRIMARY", ""),
-    os.getenv("MOBILE_IP_SECONDARY", ""),
-]
 
-# CloudWatch Logs group for VPC Flow Logs. Leave empty to auto-discover from DescribeFlowLogs.
-LOG_GROUP_NAME: Optional[str] = os.getenv("LOG_GROUP_NAME", "DDoSFlowLogs") or None
-
-# Detection thresholds per minute
-DETECTION_THRESHOLDS: Dict[str, int] = {
-    # Per source IP connection attempts per minute to monitored ports
-    "per_ip_conn_threshold": int(os.getenv("PER_IP_CONN_THRESHOLD", "300")),
-    # Unique source IPs per minute threshold (spike detection)
-    "unique_src_threshold": int(os.getenv("UNIQUE_SRC_THRESHOLD", "1000")),
-    # Maximum deny rules to keep active
-    "max_active_denies": int(os.getenv("MAX_ACTIVE_DENIES", "500")),
-    # Block duration in minutes before auto-expire (set 0 to never expire)
-    "block_expire_minutes": int(os.getenv("BLOCK_EXPIRE_MINUTES", "180")),
-}
-
-# ML-based anomaly scoring
-ENABLE_ML_SCORING: bool = os.getenv("ENABLE_ML_SCORING", "true").lower() == "true"
-ML_WINDOW_SIZE: int = int(os.getenv("ML_WINDOW_SIZE", "60"))
-ML_ALERT_ZSCORE: float = float(os.getenv("ML_ALERT_ZSCORE", "3.0"))
-
-# Mirror ingest (optional: for Traffic Mirroring derived aggregates)
-ENABLE_MIRROR_INGEST: bool = os.getenv("ENABLE_MIRROR_INGEST", "true").lower() == "true"
-MIRROR_CONN_THRESHOLD: int = int(os.getenv("MIRROR_CONN_THRESHOLD", "300"))
-
-# CloudWatch Logs delivery tolerance
-# How far back to end the query window to tolerate log delivery delay
-LOGS_LOOKBACK_LAG_SECONDS: int = int(os.getenv("LOGS_LOOKBACK_LAG_SECONDS", "60"))
-# How many minutes of data to aggregate per detector cycle
-DETECTOR_WINDOW_MINUTES: int = int(os.getenv("DETECTOR_WINDOW_MINUTES", "2"))
-
-# Rule number ranges reserved for this service
-ALLOW_RULE_START: int = 1000
-ALLOW_RULE_END: int = 1999
-DENY_RULE_START: int = 20000
-DENY_RULE_END: int = 20999
-
-# Polling intervals
-DETECTOR_POLL_SECONDS: int = int(os.getenv("DETECTOR_POLL_SECONDS", "30"))
+# Legacy support - keep some existing configs for compatibility
 DASHBOARD_HOST: str = os.getenv("DASHBOARD_HOST", "127.0.0.1")
 DASHBOARD_PORT: int = int(os.getenv("DASHBOARD_PORT", "5000"))
 
-# Dry-run safety: when True, no AWS modifying calls are made
-DRY_RUN_ENV_DEFAULT: bool = os.getenv("DRY_RUN", "false").lower() == "true"
+# Threat detection thresholds
+THREAT_THRESHOLDS = {
+    'block_score': float(os.getenv('BLOCK_THREAT_SCORE', '0.8')),
+    'challenge_score': float(os.getenv('CHALLENGE_THREAT_SCORE', '0.5')),
+    'monitor_score': float(os.getenv('MONITOR_THREAT_SCORE', '0.3'))
+}
+
+# Rate limiting settings
+RATE_LIMITS = {
+    'per_ip_requests_per_minute': int(os.getenv('RATE_LIMIT_PER_IP', '100')),
+    'per_ip_path_requests_per_minute': int(os.getenv('RATE_LIMIT_PER_IP_PATH', '20')),
+    'global_requests_per_minute': int(os.getenv('RATE_LIMIT_GLOBAL', '10000')),
+    'subnet_requests_per_minute': int(os.getenv('RATE_LIMIT_SUBNET', '500'))
+}
+
+# Block durations (in seconds)
+BLOCK_DURATIONS = {
+    'rate_limit': int(os.getenv('BLOCK_DURATION_RATE_LIMIT', '3600')),  # 1 hour
+    'high_threat': int(os.getenv('BLOCK_DURATION_HIGH_THREAT', '7200')),  # 2 hours
+    'failed_challenge': int(os.getenv('BLOCK_DURATION_FAILED_CHALLENGE', '1800')),  # 30 minutes
+    'suspicious_pattern': int(os.getenv('BLOCK_DURATION_SUSPICIOUS', '3600')),  # 1 hour
+    'bot_detected': int(os.getenv('BLOCK_DURATION_BOT', '1800')),  # 30 minutes
+    'geo_blocked': int(os.getenv('BLOCK_DURATION_GEO', '86400'))  # 24 hours
+}
+
+# Geographic filtering
+BLOCKED_COUNTRIES = set(os.getenv('BLOCKED_COUNTRIES', 'CN,RU,KP,IR').split(',')) if os.getenv('BLOCKED_COUNTRIES') else set()
+SUSPICIOUS_COUNTRIES = set(os.getenv('SUSPICIOUS_COUNTRIES', 'CN,RU,KP,IR').split(',')) if os.getenv('SUSPICIOUS_COUNTRIES') else set()
+
+# Allowlist/Whitelist IPs
+whitelisted_env = os.getenv("WHITELISTED_IPS", "")
+whitelisted_list = whitelisted_env.split(",") if whitelisted_env else []
+
+WHITELISTED_IPS = set(filter(None, [
+    os.getenv("MOBILE_IP_PRIMARY", ""),
+    os.getenv("MOBILE_IP_SECONDARY", ""),
+] + whitelisted_list))
+
+# Default proxy configuration instance
+default_config = ProxyConfig()
