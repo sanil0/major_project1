@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DDoS Guard - Enterprise DDoS Protection Service</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="bg-gray-50">
+    <!-- Header -->
+    <header class="bg-white shadow-lg">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center py-6">
+                <div class="flex items-center">
+                    <i class="fas fa-shield-alt text-blue-600 text-3xl mr-3"></i>
+                    <h1 class="text-2xl font-bold text-gray-900">DDoS Guard</h1>
+                </div>
+                <nav class="hidden md:flex space-x-8">
+                    <a href="#features" class="text-gray-700 hover:text-blue-600">Features</a>
+                    <a href="#get-started" class="text-gray-700 hover:text-blue-600">Get Started</a>
+                    <a href="#docs" class="text-gray-700 hover:text-blue-600">Documentation</a>
+                    <a href="#contact" class="text-gray-700 hover:text-blue-600">Contact</a>
+                </nav>
+                <div class="flex space-x-4">
+                    <button onclick="showLogin()" class="text-blue-600 hover:text-blue-800">Login</button>
+                    <button onclick="showSignup()" class="bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700">
+                        Get Started
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="bg-gradient-to-r from-blue-600 to-purple-600 text-white py-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <h1 class="text-5xl font-bold mb-6">
+                Enterprise DDoS Protection
+                <span class="block text-yellow-300">Made Simple</span>
+            </h1>
+            <p class="text-xl mb-8 max-w-3xl mx-auto">
+                Protect your web applications from DDoS attacks with our intelligent, 
+                real-time detection and mitigation system. Integrated with AWS, powered by ML.
+            </p>
+            <div class="flex justify-center space-x-4">
+                <button onclick="showSignup()" class="bg-white text-blue-600 px-8 py-3 rounded-lg font-semibold hover:bg-gray-100 text-lg">
+                    Start Free Trial
+                </button>
+                <button onclick="showDemo()" class="border-2 border-white text-white px-8 py-3 rounded-lg font-semibold hover:bg-white hover:text-blue-600 text-lg">
+                    View Demo
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Stats Section -->
+    <section class="bg-white py-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
+                <div>
+                    <div class="text-3xl font-bold text-blue-600" id="stats-attacks">2.3M+</div>
+                    <div class="text-gray-600">Attacks Blocked</div>
+                </div>
+                <div>
+                    <div class="text-3xl font-bold text-blue-600" id="stats-uptime">99.9%</div>
+                    <div class="text-gray-600">Uptime</div>
+                </div>
+                <div>
+                    <div class="text-3xl font-bold text-blue-600" id="stats-customers">500+</div>
+                    <div class="text-gray-600">Protected Apps</div>
+                </div>
+                <div>
+                    <div class="text-3xl font-bold text-blue-600">&lt;10ms</div>
+                    <div class="text-gray-600">Detection Time</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section id="features" class="py-20 bg-gray-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16">
+                <h2 class="text-4xl font-bold text-gray-900 mb-4">Advanced Protection Features</h2>
+                <p class="text-xl text-gray-600 max-w-3xl mx-auto">
+                    Our intelligent system combines real-time packet analysis, ML-based anomaly detection, 
+                    and automated AWS infrastructure management.
+                </p>
+            </div>
+
+            <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <div class="bg-white p-6 rounded-xl shadow-md">
+                    <div class="text-blue-600 text-3xl mb-4"><i class="fas fa-bolt"></i></div>
+                    <h3 class="text-xl font-bold mb-3">Real-Time Detection</h3>
+                    <p class="text-gray-600">
+                        Sub-second attack detection using raw packet analysis and VPC Flow Logs monitoring.
+                    </p>
+                </div>
+
+                <div class="bg-white p-6 rounded-xl shadow-md">
+                    <div class="text-blue-600 text-3xl mb-4"><i class="fas fa-brain"></i></div>
+                    <h3 class="text-xl font-bold mb-3">ML-Powered Analytics</h3>
+                    <p class="text-gray-600">
+                        Machine learning algorithms identify attack patterns and reduce false positives.
+                    </p>
+                </div>
+
+                <div class="bg-white p-6 rounded-xl shadow-md">
+                    <div class="text-blue-600 text-3xl mb-4"><i class="fas fa-cloud"></i></div>
+                    <h3 class="text-xl font-bold mb-3">AWS Integration</h3>
+                    <p class="text-gray-600">
+                        Automatic Network ACL management and CloudWatch integration for comprehensive protection.
+                    </p>
+                </div>
+
+                <div class="bg-white p-6 rounded-xl shadow-md">
+                    <div class="text-blue-600 text-3xl mb-4"><i class="fas fa-globe"></i></div>
+                    <h3 class="text-xl font-bold mb-3">Multi-Region Support</h3>
+                    <p class="text-gray-600">
+                        Protect applications across multiple AWS regions and VPCs from a single dashboard.
+                    </p>
+                </div>
+
+                <div class="bg-white p-6 rounded-xl shadow-md">
+                    <div class="text-blue-600 text-3xl mb-4"><i class="fas fa-code"></i></div>
+                    <h3 class="text-xl font-bold mb-3">Easy Integration</h3>
+                    <p class="text-gray-600">
+                        Simple SDK integration or DNS-based protection. Get started in under 5 minutes.
+                    </p>
+                </div>
+
+                <div class="bg-white p-6 rounded-xl shadow-md">
+                    <div class="text-blue-600 text-3xl mb-4"><i class="fas fa-chart-line"></i></div>
+                    <h3 class="text-xl font-bold mb-3">Real-Time Dashboard</h3>
+                    <p class="text-gray-600">
+                        Comprehensive analytics, threat visualization, and attack response management.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Get Started Section -->
+    <section id="get-started" class="py-20 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16">
+                <h2 class="text-4xl font-bold text-gray-900 mb-4">Get Started with DDoS Protection</h2>
+                <p class="text-xl text-gray-600">
+                    Start protecting your web applications in minutes. No credit card required.
+                </p>
+            </div>
+
+            <div class="max-w-2xl mx-auto">
+                <div class="bg-gradient-to-r from-blue-600 to-purple-600 text-white p-8 rounded-xl text-center">
+                    <h3 class="text-3xl font-bold mb-4">Free DDoS Protection</h3>
+                    <p class="text-xl mb-6">Deploy your own DDoS Guard instance</p>
+                    <ul class="text-left space-y-3 mb-8 max-w-md mx-auto">
+                        <li class="flex items-center"><i class="fas fa-check text-yellow-400 mr-3"></i>Real-time Attack Detection</li>
+                        <li class="flex items-center"><i class="fas fa-check text-yellow-400 mr-3"></i>AWS Network ACL Management</li>
+                        <li class="flex items-center"><i class="fas fa-check text-yellow-400 mr-3"></i>Multi-Region Support</li>
+                        <li class="flex items-center"><i class="fas fa-check text-yellow-400 mr-3"></i>Open Source & Self-Hosted</li>
+                        <li class="flex items-center"><i class="fas fa-check text-yellow-400 mr-3"></i>Docker & Kubernetes Ready</li>
+                        <li class="flex items-center"><i class="fas fa-check text-yellow-400 mr-3"></i>Full Control & Customization</li>
+                    </ul>
+                    <button onclick="showSignup()" class="w-full bg-white text-blue-600 py-4 rounded-lg font-semibold hover:bg-gray-100 text-lg">
+                        🚀 Deploy Your DDoS Guard
+                    </button>
+                </div>
+            </div>
+
+            <div class="text-center mt-12">
+                <p class="text-gray-600 mb-4">Choose your deployment option:</p>
+                <div class="grid md:grid-cols-3 gap-6 max-w-4xl mx-auto">
+                    <div class="bg-gray-50 p-6 rounded-lg">
+                        <h4 class="font-bold mb-2">🐳 Docker</h4>
+                        <p class="text-sm text-gray-600">Single command deployment</p>
+                        <code class="text-xs bg-gray-800 text-green-400 p-2 rounded mt-2 block">docker run ddos-guard</code>
+                    </div>
+                    <div class="bg-gray-50 p-6 rounded-lg">
+                        <h4 class="font-bold mb-2">☁️ AWS ECS</h4>
+                        <p class="text-sm text-gray-600">Production-ready scaling</p>
+                        <code class="text-xs bg-gray-800 text-green-400 p-2 rounded mt-2 block">aws ecs deploy</code>
+                    </div>
+                    <div class="bg-gray-50 p-6 rounded-lg">
+                        <h4 class="font-bold mb-2">⚡ Cloud Run</h4>
+                        <p class="text-sm text-gray-600">Serverless deployment</p>
+                        <code class="text-xs bg-gray-800 text-green-400 p-2 rounded mt-2 block">gcloud run deploy</code>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Integration Examples -->
+    <section class="py-20 bg-gray-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16">
+                <h2 class="text-4xl font-bold text-gray-900 mb-4">Quick Integration</h2>
+                <p class="text-xl text-gray-600">
+                    Get DDoS protection up and running in minutes with our simple integration options.
+                </p>
+            </div>
+
+            <div class="grid md:grid-cols-2 gap-12">
+                <div>
+                    <h3 class="text-2xl font-bold text-gray-900 mb-4">Python SDK</h3>
+                    <div class="bg-gray-800 text-green-400 p-6 rounded-lg font-mono text-sm">
+                        <div class="text-gray-400"># Install the SDK</div>
+                        <div class="text-white">pip install ddos-guard-sdk</div>
+                        <br>
+                        <div class="text-gray-400"># Integrate with your Flask app</div>
+                        <div class="text-white">from ddos_guard import DDosGuard</div>
+                        <br>
+                        <div class="text-white">guard = DDosGuard(api_key="your-api-key")</div>
+                        <br>
+                        <div class="text-white">@app.before_request</div>
+                        <div class="text-white">def check_request():</div>
+                        <div class="text-white ml-4">if guard.is_blocked(request.remote_addr):</div>
+                        <div class="text-white ml-8">abort(403)</div>
+                    </div>
+                </div>
+
+                <div>
+                    <h3 class="text-2xl font-bold text-gray-900 mb-4">DNS Protection</h3>
+                    <div class="bg-gray-800 text-green-400 p-6 rounded-lg font-mono text-sm">
+                        <div class="text-gray-400"># Update your DNS settings</div>
+                        <div class="text-white">CNAME: your-app.com</div>
+                        <div class="text-white">     → ddos-guard.protect.com</div>
+                        <br>
+                        <div class="text-gray-400"># Traffic flows through our protection</div>
+                        <div class="text-white">User → DDoS Guard → Your Server</div>
+                        <br>
+                        <div class="text-gray-400"># Automatic protection, no code changes!</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-gray-900 text-white py-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid md:grid-cols-4 gap-8">
+                <div>
+                    <div class="flex items-center mb-4">
+                        <i class="fas fa-shield-alt text-blue-400 text-2xl mr-2"></i>
+                        <h3 class="text-xl font-bold">DDoS Guard</h3>
+                    </div>
+                    <p class="text-gray-400">
+                        Enterprise DDoS protection made simple. Protect your applications with our intelligent, real-time system.
+                    </p>
+                </div>
+                <div>
+                    <h4 class="font-semibold mb-4">Product</h4>
+                    <ul class="space-y-2 text-gray-400">
+                        <li><a href="#features" class="hover:text-white">Features</a></li>
+                        <li><a href="#pricing" class="hover:text-white">Pricing</a></li>
+                        <li><a href="#" class="hover:text-white">API Reference</a></li>
+                        <li><a href="#" class="hover:text-white">Status Page</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-semibold mb-4">Support</h4>
+                    <ul class="space-y-2 text-gray-400">
+                        <li><a href="#" class="hover:text-white">Documentation</a></li>
+                        <li><a href="#" class="hover:text-white">Help Center</a></li>
+                        <li><a href="#" class="hover:text-white">Contact Support</a></li>
+                        <li><a href="#" class="hover:text-white">System Status</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-semibold mb-4">Company</h4>
+                    <ul class="space-y-2 text-gray-400">
+                        <li><a href="#" class="hover:text-white">About Us</a></li>
+                        <li><a href="#" class="hover:text-white">Blog</a></li>
+                        <li><a href="#" class="hover:text-white">Careers</a></li>
+                        <li><a href="#" class="hover:text-white">Privacy Policy</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="border-t border-gray-700 mt-8 pt-8 text-center text-gray-400">
+                <p>&copy; 2025 DDoS Guard. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Signup Modal -->
+    <div id="signup-modal" class="hidden fixed inset-0 bg-black bg-opacity-50 z-50">
+        <div class="flex items-center justify-center min-h-screen">
+            <div class="bg-white rounded-lg p-8 max-w-md w-full mx-4">
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="text-2xl font-bold">Get Started</h2>
+                    <button onclick="closeSignup()" class="text-gray-500 hover:text-gray-700">
+                        <i class="fas fa-times text-xl"></i>
+                    </button>
+                </div>
+                <form id="signup-form" onsubmit="submitSignup(event)">
+                    <div class="mb-4">
+                        <label class="block text-gray-700 text-sm font-bold mb-2">Company Name</label>
+                        <input type="text" id="company-name" required class="w-full px-3 py-2 border rounded-lg focus:outline-none focus:border-blue-500">
+                    </div>
+                    <div class="mb-4">
+                        <label class="block text-gray-700 text-sm font-bold mb-2">Email</label>
+                        <input type="email" id="email" required class="w-full px-3 py-2 border rounded-lg focus:outline-none focus:border-blue-500">
+                    </div>
+                    <div class="mb-6">
+                        <label class="block text-gray-700 text-sm font-bold mb-2">Website URL</label>
+                        <input type="url" id="website" placeholder="https://your-website.com" required class="w-full px-3 py-2 border rounded-lg focus:outline-none focus:border-blue-500">
+                    </div>
+                    <button type="submit" class="w-full bg-blue-600 text-white py-3 rounded-lg font-semibold hover:bg-blue-700">
+                        Create Account
+                    </button>
+                </form>
+                <p class="text-gray-500 text-sm text-center mt-4">
+                    By signing up, you agree to our Terms of Service and Privacy Policy.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <script src="app_fixed.js"></script>
+</body>
+</html>

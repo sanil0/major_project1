@@ -1,0 +1,146 @@
+version: '3.8'
+
+services:
+  # PostgreSQL database for multi-tenant data
+  postgres:
+    image: postgres:15-alpine
+    environment:
+      - POSTGRES_DB=ddos_guard
+      - POSTGRES_USER=ddos_user
+      - POSTGRES_PASSWORD=secure_password_123
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ddos_user"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Redis for caching and real-time data
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Main DDoS Guard API service
+  ddos-guard-api:
+    build: .
+    environment:
+      - SERVICE_MODE=api
+      - DATABASE_URL=postgresql://ddos_user:secure_password_123@postgres:5432/ddos_guard
+      - REDIS_URL=redis://redis:6379
+      - DRY_RUN=false  # Enable real AWS operations
+      - AWS_REGION=us-east-1
+      - DASHBOARD_HOST=0.0.0.0
+      - DASHBOARD_PORT=8000
+    ports:
+      - "8000:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    command: ["python", "-m", "ddos_guard.main", "--service-mode", "api"]
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    restart: unless-stopped
+
+  # Detection Engine (separate container for isolation)
+  ddos-guard-detector:
+    build: .
+    environment:
+      - SERVICE_MODE=detector  
+      - DATABASE_URL=postgresql://ddos_user:secure_password_123@postgres:5432/ddos_guard
+      - REDIS_URL=redis://redis:6379
+      - AWS_REGION=us-east-1
+      - DRY_RUN=false
+    privileged: true  # Required for raw socket packet capture
+    network_mode: host  # Required to capture host network traffic
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    command: ["python", "-m", "ddos_guard.main", "--service-mode", "detector", "--no-dashboard"]
+    restart: unless-stopped
+
+  # Customer Dashboard (React frontend)
+  ddos-guard-dashboard:
+    build: .
+    environment:
+      - SERVICE_MODE=dashboard
+      - API_URL=http://ddos-guard-api:8000
+      - DASHBOARD_PORT=3000
+    ports:
+      - "3000:3000"
+    depends_on:
+      - ddos-guard-api
+    command: ["python", "-m", "ddos_guard.dashboard", "--standalone"]
+    restart: unless-stopped
+
+  # Nginx reverse proxy and load balancer
+  nginx:
+    image: nginx:alpine
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./ssl:/etc/nginx/ssl:ro
+    depends_on:
+      - ddos-guard-api
+      - ddos-guard-dashboard
+    restart: unless-stopped
+
+  # Monitoring with Prometheus
+  prometheus:
+    image: prom/prometheus:latest
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus_data:/prometheus
+    command:
+      - '--config.file=/etc/prometheus/prometheus.yml'
+      - '--storage.tsdb.path=/prometheus'
+      - '--web.console.libraries=/etc/prometheus/console_libraries'
+      - '--web.console.templates=/etc/prometheus/consoles'
+    restart: unless-stopped
+
+  # Grafana for dashboards
+  grafana:
+    image: grafana/grafana:latest
+    ports:
+      - "3001:3000"
+    environment:
+      - GF_SECURITY_ADMIN_PASSWORD=admin123
+    volumes:
+      - grafana_data:/var/lib/grafana
+      - ./grafana/dashboards:/etc/grafana/provisioning/dashboards:ro
+      - ./grafana/datasources:/etc/grafana/provisioning/datasources:ro
+    depends_on:
+      - prometheus
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
+  redis_data:
+  prometheus_data:
+  grafana_data:
+
+networks:
+  default:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.20.0.0/16
