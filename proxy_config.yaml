@@ -1,9 +1,9 @@
 routes:
 - backends:
   - health_check_path: /health
-    host: 10.0.1.100
+    host: 127.0.0.1
     name: Web Server 1
-    port: 80
+    port: 8080
     protocol: http
     weight: 100
   - health_check_path: /health

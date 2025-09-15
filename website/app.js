@@ -12,9 +12,16 @@ function closeSignup() {
     document.getElementById('signup-modal').classList.add('hidden');
 }
 
+function closeLogin() {
+    document.getElementById('login-modal').classList.add('hidden');
+}
+
+function closeContact() {
+    document.getElementById('contact-modal').classList.add('hidden');
+}
+
 function showLogin() {
-    // TODO: Implement login modal
-    alert('Login functionality coming soon!');
+    document.getElementById('login-modal').classList.remove('hidden');
 }
 
 function showDemo() {
@@ -23,14 +30,116 @@ function showDemo() {
 }
 
 function contactSales() {
-    // TODO: Implement contact form
-    alert('Sales contact form coming soon!');
+    document.getElementById('contact-modal').classList.remove('hidden');
 }
 
 function signup(plan) {
     // Set the plan in the form
     document.getElementById('plan').value = plan;
     showSignup();
+}
+
+// Handle login form submission
+async function submitLogin(event) {
+    event.preventDefault();
+    
+    const form = event.target;
+    const submitButton = form.querySelector('button[type="submit"]');
+    const originalText = submitButton.textContent;
+    
+    // Show loading state
+    submitButton.textContent = 'Signing In...';
+    submitButton.disabled = true;
+    
+    try {
+        const formData = {
+            email: document.getElementById('login-email').value,
+            password: document.getElementById('login-password').value
+        };
+        
+        // Call API to authenticate
+        const response = await fetch(`${API_BASE_URL}/auth/login`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify(formData)
+        });
+        
+        if (!response.ok) {
+            throw new Error(`HTTP error! status: ${response.status}`);
+        }
+        
+        const result = await response.json();
+        
+        // Store auth token
+        localStorage.setItem('ddos_guard_token', result.token);
+        localStorage.setItem('ddos_guard_customer_id', result.customer_id);
+        
+        // Show success and redirect to dashboard
+        showSuccessMessage({ message: 'Login successful! Redirecting to dashboard...' });
+        setTimeout(() => {
+            closeLogin();
+            showDashboard();
+        }, 1500);
+        
+    } catch (error) {
+        console.error('Login error:', error);
+        showErrorMessage('Invalid email or password. Please try again.');
+    } finally {
+        // Restore button state
+        submitButton.textContent = originalText;
+        submitButton.disabled = false;
+    }
+}
+
+// Handle contact form submission
+async function submitContact(event) {
+    event.preventDefault();
+    
+    const form = event.target;
+    const submitButton = form.querySelector('button[type="submit"]');
+    const originalText = submitButton.textContent;
+    
+    // Show loading state
+    submitButton.textContent = 'Sending...';
+    submitButton.disabled = true;
+    
+    try {
+        const formData = {
+            name: document.getElementById('contact-name').value,
+            email: document.getElementById('contact-email').value,
+            company: document.getElementById('contact-company').value,
+            message: document.getElementById('contact-message').value,
+            subject: document.getElementById('contact-subject').value
+        };
+        
+        // Call API to send contact message
+        const response = await fetch(`${API_BASE_URL}/contact`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify(formData)
+        });
+        
+        if (!response.ok) {
+            throw new Error(`HTTP error! status: ${response.status}`);
+        }
+        
+        // Show success message
+        showSuccessMessage({ message: 'Thank you for your message! We\'ll get back to you within 24 hours.' });
+        closeContact();
+        form.reset();
+        
+    } catch (error) {
+        console.error('Contact form error:', error);
+        showErrorMessage('Failed to send message. Please try again or contact us directly.');
+    } finally {
+        // Restore button state
+        submitButton.textContent = originalText;
+        submitButton.disabled = false;
+    }
 }
 
 // Handle signup form submission

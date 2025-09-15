@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DDoS Guard Integration Guide</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-core.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js"></script>
+</head>
+<body class="bg-gray-50">
+    <!-- Header -->
+    <header class="bg-white shadow-lg">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center py-6">
+                <div class="flex items-center">
+                    <i class="fas fa-shield-alt text-blue-600 text-3xl mr-3"></i>
+                    <h1 class="text-2xl font-bold text-gray-900">Integration Guide</h1>
+                </div>
+                <button onclick="window.close()" class="text-gray-600 hover:text-gray-800">
+                    <i class="fas fa-times text-xl"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <!-- Quick Start -->
+        <section class="mb-12">
+            <h2 class="text-3xl font-bold text-gray-900 mb-6">Quick Start</h2>
+            <div class="bg-blue-50 border-l-4 border-blue-400 p-4 mb-6">
+                <div class="flex">
+                    <div class="flex-shrink-0">
+                        <i class="fas fa-info-circle text-blue-400"></i>
+                    </div>
+                    <div class="ml-3">
+                        <p class="text-sm text-blue-700">
+                            Get your DDoS Guard instance up and running in under 5 minutes with our simple integration options.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Integration Methods -->
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-gray-900 mb-6">Integration Methods</h2>
+            
+            <!-- Method 1: Python SDK -->
+            <div class="bg-white rounded-lg shadow p-6 mb-6">
+                <h3 class="text-xl font-semibold text-gray-900 mb-4">
+                    <i class="fas fa-code text-blue-600 mr-2"></i>
+                    Method 1: Python SDK
+                </h3>
+                <p class="text-gray-600 mb-4">Integrate DDoS protection directly into your Python application.</p>
+                
+                <div class="space-y-4">
+                    <div>
+                        <h4 class="font-medium text-gray-900 mb-2">1. Install the SDK</h4>
+                        <pre class="bg-gray-800 text-green-400 p-4 rounded-lg overflow-x-auto"><code class="language-bash">pip install ddos-guard-sdk</code></pre>
+                    </div>
+                    
+                    <div>
+                        <h4 class="font-medium text-gray-900 mb-2">2. Basic Integration</h4>
+                        <pre class="bg-gray-800 text-green-400 p-4 rounded-lg overflow-x-auto"><code class="language-python">from ddos_guard import DDosGuard
+from flask import Flask, request, abort
+
+# Initialize DDoS Guard
+guard = DDosGuard(api_key="your-api-key-here")
+
+app = Flask(__name__)
+
+@app.before_request
+def check_request():
+    # Check if IP is blocked
+    if guard.is_blocked(request.remote_addr):
+        abort(403, "Access denied")
+    
+    # Log request for analysis
+    guard.log_request(request.remote_addr, request.path)
+
+if __name__ == '__main__':
+    app.run()</code></pre>
+                    </div>
+                    
+                    <div>
+                        <h4 class="font-medium text-gray-900 mb-2">3. Advanced Configuration</h4>
+                        <pre class="bg-gray-800 text-green-400 p-4 rounded-lg overflow-x-auto"><code class="language-python">from ddos_guard import DDosGuard, Config
+
+# Custom configuration
+config = Config(
+    api_key="your-api-key",
+    rate_limit_per_ip=100,  # requests per minute
+    rate_limit_global=10000,  # global requests per minute
+    block_threat_score=0.8,  # threat score threshold
+    challenge_threat_score=0.5,  # challenge threshold
+    whitelist_ips=["192.168.1.0/24"],  # whitelisted IPs
+    blocked_countries=["CN", "RU", "KP"]  # blocked countries
+)
+
+guard = DDosGuard(config=config)</code></pre>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Method 2: Reverse Proxy -->
+            <div class="bg-white rounded-lg shadow p-6 mb-6">
+                <h3 class="text-xl font-semibold text-gray-900 mb-4">
+                    <i class="fas fa-server text-green-600 mr-2"></i>
+                    Method 2: Reverse Proxy
+                </h3>
+                <p class="text-gray-600 mb-4">Deploy DDoS Guard as a reverse proxy in front of your application.</p>
+                
+                <div class="space-y-4">
+                    <div>
+                        <h4 class="font-medium text-gray-900 mb-2">1. Docker Deployment</h4>
+                        <pre class="bg-gray-800 text-green-400 p-4 rounded-lg overflow-x-auto"><code class="language-bash"># Pull the DDoS Guard image
+docker pull ddos-guard/proxy:latest
+
+# Run with your configuration
+docker run -d \
+  --name ddos-guard \
+  -p 80:80 \
+  -p 443:443 \
+  -v $(pwd)/config.yaml:/app/config.yaml \
+  ddos-guard/proxy:latest</code></pre>
+                    </div>
+                    
+                    <div>
+                        <h4 class="font-medium text-gray-900 mb-2">2. Configuration File</h4>
+                        <pre class="bg-gray-800 text-green-400 p-4 rounded-lg overflow-x-auto"><code class="language-yaml">routes:
+  - domain: "yourdomain.com"
+    path_prefix: "/"
+    backends:
+      - name: "Your App Server"
+        host: "10.0.1.100"
+        port: 8000
+        protocol: "http"
+        health_check_path: "/health"
+    load_balance_method: "round_robin"
+    rate_limit_rps: 1000
+    enabled: true
+
+# DDoS Protection Settings
+protection:
+  rate_limit_per_ip: 100
+  rate_limit_global: 10000
+  block_threat_score: 0.8
+  challenge_threat_score: 0.5
+  whitelist_ips: ["192.168.1.0/24"]
+  blocked_countries: ["CN", "RU", "KP"]</code></pre>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Method 3: DNS Protection -->
+            <div class="bg-white rounded-lg shadow p-6 mb-6">
+                <h3 class="text-xl font-semibold text-gray-900 mb-4">
+                    <i class="fas fa-globe text-purple-600 mr-2"></i>
+                    Method 3: DNS Protection
+                </h3>
+                <p class="text-gray-600 mb-4">Point your domain to DDoS Guard for automatic protection.</p>
+                
+                <div class="space-y-4">
+                    <div>
+                        <h4 class="font-medium text-gray-900 mb-2">1. Update DNS Records</h4>
+                        <div class="bg-gray-100 p-4 rounded-lg">
+                            <p class="text-sm text-gray-700 mb-2">Change your DNS A record:</p>
+                            <div class="font-mono text-sm">
+                                <div class="text-gray-600">Before:</div>
+                                <div>yourdomain.com → 192.168.1.100 (your server)</div>
+                                <div class="text-gray-600 mt-2">After:</div>
+                                <div>yourdomain.com → 203.0.113.10 (DDoS Guard proxy)</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <h4 class="font-medium text-gray-900 mb-2">2. Configure Backend</h4>
+                        <p class="text-gray-600 mb-2">Update your DDoS Guard configuration to point to your backend server:</p>
+                        <pre class="bg-gray-800 text-green-400 p-4 rounded-lg overflow-x-auto"><code class="language-yaml">routes:
+  - domain: "yourdomain.com"
+    backends:
+      - name: "Your Backend"
+        host: "192.168.1.100"  # Your original server
+        port: 8000
+        protocol: "http"</code></pre>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- API Reference -->
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-gray-900 mb-6">API Reference</h2>
+            
+            <div class="bg-white rounded-lg shadow p-6">
+                <h3 class="text-xl font-semibold text-gray-900 mb-4">Authentication</h3>
+                <p class="text-gray-600 mb-4">All API requests require authentication using your API key.</p>
+                
+                <div class="space-y-4">
+                    <div>
+                        <h4 class="font-medium text-gray-900 mb-2">Headers</h4>
+                        <pre class="bg-gray-800 text-green-400 p-4 rounded-lg overflow-x-auto"><code class="language-http">Authorization: Bearer your-api-key-here
+Content-Type: application/json</code></pre>
+                    </div>
+                    
+                    <div>
+                        <h4 class="font-medium text-gray-900 mb-2">Endpoints</h4>
+                        <div class="space-y-2">
+                            <div class="flex items-center space-x-4 p-3 bg-gray-50 rounded">
+                                <span class="font-mono text-sm bg-green-100 text-green-800 px-2 py-1 rounded">GET</span>
+                                <span class="font-mono text-sm">/api/v1/stats</span>
+                                <span class="text-gray-600">Get protection statistics</span>
+                            </div>
+                            <div class="flex items-center space-x-4 p-3 bg-gray-50 rounded">
+                                <span class="font-mono text-sm bg-red-100 text-red-800 px-2 py-1 rounded">POST</span>
+                                <span class="font-mono text-sm">/api/v1/block</span>
+                                <span class="text-gray-600">Block an IP address</span>
+                            </div>
+                            <div class="flex items-center space-x-4 p-3 bg-gray-50 rounded">
+                                <span class="font-mono text-sm bg-blue-100 text-blue-800 px-2 py-1 rounded">PUT</span>
+                                <span class="font-mono text-sm">/api/v1/whitelist</span>
+                                <span class="text-gray-600">Add IP to whitelist</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Troubleshooting -->
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-gray-900 mb-6">Troubleshooting</h2>
+            
+            <div class="space-y-4">
+                <div class="bg-yellow-50 border-l-4 border-yellow-400 p-4">
+                    <div class="flex">
+                        <div class="flex-shrink-0">
+                            <i class="fas fa-exclamation-triangle text-yellow-400"></i>
+                        </div>
+                        <div class="ml-3">
+                            <h4 class="text-sm font-medium text-yellow-800">High False Positive Rate</h4>
+                            <p class="text-sm text-yellow-700 mt-1">
+                                If legitimate users are being blocked, adjust the threat score thresholds in your configuration.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="bg-red-50 border-l-4 border-red-400 p-4">
+                    <div class="flex">
+                        <div class="flex-shrink-0">
+                            <i class="fas fa-times-circle text-red-400"></i>
+                        </div>
+                        <div class="ml-3">
+                            <h4 class="text-sm font-medium text-red-800">Backend Connection Issues</h4>
+                            <p class="text-sm text-red-700 mt-1">
+                                Ensure your backend server is accessible from the DDoS Guard proxy and health checks are configured correctly.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="bg-blue-50 border-l-4 border-blue-400 p-4">
+                    <div class="flex">
+                        <div class="flex-shrink-0">
+                            <i class="fas fa-info-circle text-blue-400"></i>
+                        </div>
+                        <div class="ml-3">
+                            <h4 class="text-sm font-medium text-blue-800">Performance Issues</h4>
+                            <p class="text-sm text-blue-700 mt-1">
+                                Monitor your proxy's resource usage and consider scaling horizontally if needed.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Support -->
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold text-gray-900 mb-6">Need Help?</h2>
+            
+            <div class="bg-white rounded-lg shadow p-6">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <h3 class="text-lg font-semibold text-gray-900 mb-3">Documentation</h3>
+                        <ul class="space-y-2 text-gray-600">
+                            <li><a href="#" class="text-blue-600 hover:underline">API Documentation</a></li>
+                            <li><a href="#" class="text-blue-600 hover:underline">Configuration Guide</a></li>
+                            <li><a href="#" class="text-blue-600 hover:underline">Deployment Guide</a></li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h3 class="text-lg font-semibold text-gray-900 mb-3">Support</h3>
+                        <ul class="space-y-2 text-gray-600">
+                            <li><a href="#" class="text-blue-600 hover:underline">Contact Support</a></li>
+                            <li><a href="#" class="text-blue-600 hover:underline">Community Forum</a></li>
+                            <li><a href="#" class="text-blue-600 hover:underline">Status Page</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+</body>
+</html>

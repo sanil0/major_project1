@@ -1,0 +1,384 @@
+# DDoS Guard Production Configuration
+# This configuration is optimized for production environments with security hardening
+
+# Server Configuration
+server:
+  host: "0.0.0.0"
+  port: 80
+  ssl_port: 443
+  ssl_cert_path: "/app/ssl/cert.pem"
+  ssl_key_path: "/app/ssl/key.pem"
+  ssl_redirect: true
+  max_connections: 10000
+  keep_alive_timeout: 65
+  read_timeout: 30
+  write_timeout: 30
+
+# Dashboard Configuration
+dashboard:
+  enabled: true
+  host: "127.0.0.1"  # Bind to localhost for security
+  port: 5000
+  admin_user: "${DASH_ADMIN_USER:-admin}"
+  admin_password: "${DASH_ADMIN_PASS:-changeme123}"
+  session_secret: "${SESSION_SECRET:-$(openssl rand -base64 32)}"
+  rate_limit: 100  # requests per minute per IP
+
+# Logging Configuration
+logging:
+  level: "INFO"
+  format: "json"
+  file: "/app/logs/ddos-guard.log"
+  max_size: "100MB"
+  max_files: 10
+  compress: true
+  
+  # Structured logging fields
+  fields:
+    service: "ddos-guard"
+    version: "1.0.0"
+    environment: "production"
+
+# DDoS Protection Settings
+protection:
+  # Rate Limiting
+  rate_limit_per_ip: 100        # requests per minute per IP
+  rate_limit_global: 10000      # global requests per minute
+  rate_limit_burst: 200         # burst allowance
+  
+  # Threat Detection
+  block_threat_score: 0.8       # Block if threat score > 0.8
+  challenge_threat_score: 0.5   # Challenge if threat score > 0.5
+  min_requests_for_analysis: 10 # Minimum requests before analysis
+  
+  # Time Windows
+  analysis_window: 300          # 5 minutes
+  block_duration: 3600          # 1 hour
+  challenge_duration: 1800      # 30 minutes
+  
+  # Geographic Filtering
+  blocked_countries: ["CN", "RU", "KP", "IR"]
+  suspicious_countries: ["CN", "RU", "KP", "IR"]
+  country_check_enabled: true
+  
+  # IP Reputation
+  ip_reputation_enabled: true
+  reputation_threshold: 0.7
+  
+  # Bot Detection
+  bot_detection_enabled: true
+  user_agent_analysis: true
+  browser_fingerprinting: true
+  
+  # Challenge System
+  challenge_enabled: true
+  challenge_timeout: 30
+  max_challenge_attempts: 3
+
+# Whitelist and Blacklist
+ip_lists:
+  whitelist:
+    - "127.0.0.1/32"
+    - "::1/128"
+    - "10.0.0.0/8"
+    - "172.16.0.0/12"
+    - "192.168.0.0/16"
+  
+  blacklist:
+    - "0.0.0.0/0"  # Example - replace with actual blocked ranges
+  
+  # Auto-whitelist trusted sources
+  auto_whitelist:
+    enabled: true
+    threshold: 0.1  # Auto-whitelist if threat score < 0.1
+    duration: 86400  # 24 hours
+
+# Backend Configuration
+backends:
+  # Connection Pooling
+  max_connections: 1000
+  max_keepalive_connections: 100
+  keepalive_timeout: 30
+  
+  # Health Checks
+  health_check_interval: 30
+  health_check_timeout: 5
+  health_check_path: "/health"
+  unhealthy_threshold: 3
+  healthy_threshold: 2
+  
+  # Load Balancing
+  load_balance_method: "round_robin"  # round_robin, weighted, least_connections
+  sticky_sessions: false
+  session_cookie_name: "ddos_guard_session"
+
+# Routes Configuration
+routes:
+  - domain: "example.com"
+    path_prefix: "/"
+    ssl_required: true
+    enabled: true
+    
+    # Backend servers
+    backends:
+      - name: "Web Server 1"
+        host: "10.0.1.100"
+        port: 80
+        protocol: "http"
+        weight: 100
+        max_connections: 500
+        timeout: 30
+        ssl_verify: true
+        health_check_path: "/health"
+        headers:
+          "X-Forwarded-For": "$remote_addr"
+          "X-Real-IP": "$remote_addr"
+          "X-Forwarded-Proto": "$scheme"
+      
+      - name: "Web Server 2"
+        host: "10.0.1.101"
+        port: 80
+        protocol: "http"
+        weight: 100
+        max_connections: 500
+        timeout: 30
+        ssl_verify: true
+        health_check_path: "/health"
+        headers:
+          "X-Forwarded-For": "$remote_addr"
+          "X-Real-IP": "$remote_addr"
+          "X-Forwarded-Proto": "$scheme"
+    
+    # Route-specific settings
+    rate_limit_rps: 1000
+    custom_headers:
+      "X-Frame-Options": "DENY"
+      "X-Content-Type-Options": "nosniff"
+      "X-XSS-Protection": "1; mode=block"
+      "Strict-Transport-Security": "max-age=31536000; includeSubDomains"
+      "Referrer-Policy": "strict-origin-when-cross-origin"
+      "Content-Security-Policy": "default-src 'self'"
+
+  - domain: "api.example.com"
+    path_prefix: "/api/"
+    ssl_required: true
+    enabled: true
+    
+    backends:
+      - name: "API Server 1"
+        host: "10.0.2.100"
+        port: 8000
+        protocol: "http"
+        weight: 100
+        max_connections: 200
+        timeout: 60
+        ssl_verify: true
+        health_check_path: "/api/health"
+        headers:
+          "X-API-Version": "1.0"
+          "X-Forwarded-For": "$remote_addr"
+    
+    rate_limit_rps: 500
+    custom_headers:
+      "X-API-Version": "1.0"
+      "Access-Control-Allow-Origin": "*"
+      "Access-Control-Allow-Methods": "GET, POST, PUT, DELETE, OPTIONS"
+      "Access-Control-Allow-Headers": "Content-Type, Authorization"
+
+# Security Headers
+security:
+  # SSL/TLS Configuration
+  ssl_protocols: ["TLSv1.2", "TLSv1.3"]
+  ssl_ciphers: "ECDHE-RSA-AES256-GCM-SHA384:ECDHE-RSA-AES128-GCM-SHA256"
+  ssl_prefer_server_ciphers: true
+  ssl_session_cache: "shared:SSL:10m"
+  ssl_session_timeout: "10m"
+  
+  # Security Headers
+  security_headers:
+    enabled: true
+    hsts_max_age: 31536000
+    hsts_include_subdomains: true
+    hsts_preload: true
+    content_security_policy: "default-src 'self'"
+    x_frame_options: "DENY"
+    x_content_type_options: "nosniff"
+    x_xss_protection: "1; mode=block"
+    referrer_policy: "strict-origin-when-cross-origin"
+  
+  # Request Validation
+  max_request_size: "10MB"
+  max_header_size: "8KB"
+  max_headers: 100
+  allowed_methods: ["GET", "POST", "PUT", "DELETE", "HEAD", "OPTIONS"]
+  
+  # IP Validation
+  validate_ip: true
+  trusted_proxies: ["127.0.0.1", "::1"]
+  real_ip_header: "X-Forwarded-For"
+
+# Monitoring and Metrics
+monitoring:
+  # Metrics Collection
+  metrics_enabled: true
+  metrics_port: 9090
+  metrics_path: "/metrics"
+  
+  # Health Checks
+  health_check_enabled: true
+  health_check_port: 8080
+  health_check_path: "/health"
+  
+  # Performance Monitoring
+  performance_monitoring: true
+  slow_request_threshold: 1000  # milliseconds
+  memory_usage_threshold: 0.8   # 80%
+  cpu_usage_threshold: 0.8      # 80%
+  
+  # Alerting
+  alerts:
+    enabled: true
+    email:
+      enabled: true
+      smtp_host: "${SMTP_HOST:-localhost}"
+      smtp_port: "${SMTP_PORT:-587}"
+      smtp_user: "${SMTP_USER:-}"
+      smtp_password: "${SMTP_PASSWORD:-}"
+      from_email: "${ALERT_FROM_EMAIL:-alerts@example.com}"
+      to_emails: ["${ALERT_TO_EMAIL:-admin@example.com}"]
+    
+    slack:
+      enabled: false
+      webhook_url: "${SLACK_WEBHOOK_URL:-}"
+      channel: "${SLACK_CHANNEL:-#alerts}"
+    
+    # Alert Conditions
+    conditions:
+      - name: "High Attack Rate"
+        condition: "attacks_per_minute > 100"
+        severity: "warning"
+      
+      - name: "Critical Attack Rate"
+        condition: "attacks_per_minute > 1000"
+        severity: "critical"
+      
+      - name: "Backend Down"
+        condition: "backend_health < 0.5"
+        severity: "critical"
+      
+      - name: "High Memory Usage"
+        condition: "memory_usage > 0.8"
+        severity: "warning"
+      
+      - name: "High CPU Usage"
+        condition: "cpu_usage > 0.8"
+        severity: "warning"
+
+# Database Configuration (for persistent storage)
+database:
+  type: "sqlite"  # sqlite, postgresql, mysql
+  path: "/app/data/ddos_guard.db"
+  
+  # PostgreSQL Configuration (if using PostgreSQL)
+  postgresql:
+    host: "${DB_HOST:-localhost}"
+    port: "${DB_PORT:-5432}"
+    database: "${DB_NAME:-ddos_guard}"
+    username: "${DB_USER:-ddos_guard}"
+    password: "${DB_PASSWORD:-}"
+    ssl_mode: "require"
+    max_connections: 20
+  
+  # MySQL Configuration (if using MySQL)
+  mysql:
+    host: "${DB_HOST:-localhost}"
+    port: "${DB_PORT:-3306}"
+    database: "${DB_NAME:-ddos_guard}"
+    username: "${DB_USER:-ddos_guard}"
+    password: "${DB_PASSWORD:-}"
+    ssl_mode: "required"
+    max_connections: 20
+
+# Cache Configuration
+cache:
+  type: "redis"  # redis, memory
+  redis:
+    host: "${REDIS_HOST:-localhost}"
+    port: "${REDIS_PORT:-6379}"
+    password: "${REDIS_PASSWORD:-}"
+    database: 0
+    max_connections: 100
+    timeout: 5
+  
+  # Cache TTL (seconds)
+  ttl:
+    ip_analysis: 3600      # 1 hour
+    threat_scores: 1800    # 30 minutes
+    whitelist: 86400       # 24 hours
+    blacklist: 86400       # 24 hours
+    rate_limits: 60        # 1 minute
+
+# Environment Variables
+# These should be set in your environment or .env file
+env:
+  # Security
+  SECRET_KEY: "${SECRET_KEY:-$(openssl rand -base64 32)}"
+  SESSION_SECRET: "${SESSION_SECRET:-$(openssl rand -base64 32)}"
+  
+  # Database
+  DB_HOST: "${DB_HOST:-localhost}"
+  DB_PORT: "${DB_PORT:-5432}"
+  DB_NAME: "${DB_NAME:-ddos_guard}"
+  DB_USER: "${DB_USER:-ddos_guard}"
+  DB_PASSWORD: "${DB_PASSWORD:-}"
+  
+  # Redis
+  REDIS_HOST: "${REDIS_HOST:-localhost}"
+  REDIS_PORT: "${REDIS_PORT:-6379}"
+  REDIS_PASSWORD: "${REDIS_PASSWORD:-}"
+  
+  # Email
+  SMTP_HOST: "${SMTP_HOST:-localhost}"
+  SMTP_PORT: "${SMTP_PORT:-587}"
+  SMTP_USER: "${SMTP_USER:-}"
+  SMTP_PASSWORD: "${SMTP_PASSWORD:-}"
+  
+  # Alerts
+  ALERT_FROM_EMAIL: "${ALERT_FROM_EMAIL:-alerts@example.com}"
+  ALERT_TO_EMAIL: "${ALERT_TO_EMAIL:-admin@example.com}"
+  
+  # Slack
+  SLACK_WEBHOOK_URL: "${SLACK_WEBHOOK_URL:-}"
+  SLACK_CHANNEL: "${SLACK_CHANNEL:-#alerts}"
+  
+  # Dashboard
+  DASH_ADMIN_USER: "${DASH_ADMIN_USER:-admin}"
+  DASH_ADMIN_PASS: "${DASH_ADMIN_PASS:-changeme123}"
+
+# Performance Tuning
+performance:
+  # Worker Configuration
+  workers: "${WORKERS:-4}"
+  worker_class: "uvicorn.workers.UvicornWorker"
+  worker_connections: 1000
+  
+  # Memory Management
+  max_memory_usage: "2GB"
+  gc_threshold: 0.8
+  
+  # Connection Pooling
+  connection_pool_size: 1000
+  connection_pool_overflow: 500
+  
+  # Caching
+  cache_size: "256MB"
+  cache_ttl: 3600
+
+# Development/Testing Overrides
+# These settings are for development and testing only
+development:
+  debug: false
+  reload: false
+  log_level: "DEBUG"
+  enable_profiling: false
+  mock_backends: false

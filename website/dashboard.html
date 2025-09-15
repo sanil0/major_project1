@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DDoS Guard Dashboard</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body class="bg-gray-50">
+    <!-- Header -->
+    <header class="bg-white shadow-lg">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center py-6">
+                <div class="flex items-center">
+                    <i class="fas fa-shield-alt text-blue-600 text-3xl mr-3"></i>
+                    <h1 class="text-2xl font-bold text-gray-900">DDoS Guard Dashboard</h1>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <span class="text-gray-600" id="customer-info">Loading...</span>
+                    <button onclick="logout()" class="text-red-600 hover:text-red-800">
+                        <i class="fas fa-sign-out-alt mr-2"></i>Logout
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <!-- Stats Overview -->
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+            <div class="bg-white p-6 rounded-lg shadow">
+                <div class="flex items-center">
+                    <div class="text-blue-600 text-2xl mr-3">
+                        <i class="fas fa-shield-alt"></i>
+                    </div>
+                    <div>
+                        <p class="text-sm text-gray-600">Attacks Blocked</p>
+                        <p class="text-2xl font-bold text-gray-900" id="attacks-blocked">0</p>
+                    </div>
+                </div>
+            </div>
+            <div class="bg-white p-6 rounded-lg shadow">
+                <div class="flex items-center">
+                    <div class="text-green-600 text-2xl mr-3">
+                        <i class="fas fa-check-circle"></i>
+                    </div>
+                    <div>
+                        <p class="text-sm text-gray-600">Uptime</p>
+                        <p class="text-2xl font-bold text-gray-900" id="uptime">99.9%</p>
+                    </div>
+                </div>
+            </div>
+            <div class="bg-white p-6 rounded-lg shadow">
+                <div class="flex items-center">
+                    <div class="text-yellow-600 text-2xl mr-3">
+                        <i class="fas fa-globe"></i>
+                    </div>
+                    <div>
+                        <p class="text-sm text-gray-600">Protected Domains</p>
+                        <p class="text-2xl font-bold text-gray-900" id="protected-domains">0</p>
+                    </div>
+                </div>
+            </div>
+            <div class="bg-white p-6 rounded-lg shadow">
+                <div class="flex items-center">
+                    <div class="text-purple-600 text-2xl mr-3">
+                        <i class="fas fa-clock"></i>
+                    </div>
+                    <div>
+                        <p class="text-sm text-gray-600">Response Time</p>
+                        <p class="text-2xl font-bold text-gray-900" id="response-time">&lt;10ms</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Charts Row -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+            <!-- Attack Trends Chart -->
+            <div class="bg-white p-6 rounded-lg shadow">
+                <h3 class="text-lg font-semibold text-gray-900 mb-4">Attack Trends (24h)</h3>
+                <canvas id="attackChart" width="400" height="200"></canvas>
+            </div>
+            
+            <!-- Traffic Distribution Chart -->
+            <div class="bg-white p-6 rounded-lg shadow">
+                <h3 class="text-lg font-semibold text-gray-900 mb-4">Traffic Distribution</h3>
+                <canvas id="trafficChart" width="400" height="200"></canvas>
+            </div>
+        </div>
+
+        <!-- Recent Activity and Blocked IPs -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <!-- Recent Activity -->
+            <div class="bg-white p-6 rounded-lg shadow">
+                <h3 class="text-lg font-semibold text-gray-900 mb-4">Recent Activity</h3>
+                <div class="space-y-3" id="recent-activity">
+                    <div class="flex items-center text-sm text-gray-600">
+                        <i class="fas fa-circle text-green-500 mr-2"></i>
+                        <span>System started successfully</span>
+                        <span class="ml-auto">2 minutes ago</span>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Blocked IPs -->
+            <div class="bg-white p-6 rounded-lg shadow">
+                <h3 class="text-lg font-semibold text-gray-900 mb-4">Recently Blocked IPs</h3>
+                <div class="space-y-2" id="blocked-ips">
+                    <div class="flex items-center justify-between text-sm">
+                        <span class="font-mono">192.168.1.100</span>
+                        <span class="text-red-600">DDoS Attack</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Configuration Section -->
+        <div class="mt-8 bg-white p-6 rounded-lg shadow">
+            <h3 class="text-lg font-semibold text-gray-900 mb-4">Configuration</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                    <h4 class="font-medium text-gray-900 mb-2">API Key</h4>
+                    <div class="flex items-center space-x-2">
+                        <input type="password" id="api-key-display" readonly 
+                               class="flex-1 px-3 py-2 border rounded-lg bg-gray-50" 
+                               value="dg_****************************">
+                        <button onclick="toggleApiKey()" class="px-3 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                        <button onclick="copyApiKey()" class="px-3 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700">
+                            <i class="fas fa-copy"></i>
+                        </button>
+                    </div>
+                </div>
+                <div>
+                    <h4 class="font-medium text-gray-900 mb-2">Customer ID</h4>
+                    <input type="text" id="customer-id-display" readonly 
+                           class="w-full px-3 py-2 border rounded-lg bg-gray-50">
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        const API_BASE_URL = 'http://localhost:8000/api/v1';
+        let apiKeyVisible = false;
+
+        // Initialize dashboard
+        document.addEventListener('DOMContentLoaded', () => {
+            loadCustomerInfo();
+            loadDashboardData();
+            initializeCharts();
+            startRealTimeUpdates();
+        });
+
+        // Load customer information
+        function loadCustomerInfo() {
+            const customerId = new URLSearchParams(window.location.search).get('customer_id') || 
+                              localStorage.getItem('ddos_guard_customer_id');
+            const apiKey = localStorage.getItem('ddos_guard_api_key');
+            
+            if (customerId) {
+                document.getElementById('customer-info').textContent = `Customer ID: ${customerId}`;
+                document.getElementById('customer-id-display').value = customerId;
+            }
+            
+            if (apiKey) {
+                document.getElementById('api-key-display').value = apiKey;
+            }
+        }
+
+        // Load dashboard data
+        async function loadDashboardData() {
+            try {
+                const response = await fetch(`${API_BASE_URL}/dashboard/stats`);
+                if (response.ok) {
+                    const data = await response.json();
+                    updateStats(data);
+                }
+            } catch (error) {
+                console.error('Error loading dashboard data:', error);
+            }
+        }
+
+        // Update statistics
+        function updateStats(data) {
+            if (data.attacks_blocked !== undefined) {
+                document.getElementById('attacks-blocked').textContent = data.attacks_blocked;
+            }
+            if (data.uptime !== undefined) {
+                document.getElementById('uptime').textContent = data.uptime + '%';
+            }
+            if (data.protected_domains !== undefined) {
+                document.getElementById('protected-domains').textContent = data.protected_domains;
+            }
+            if (data.response_time !== undefined) {
+                document.getElementById('response-time').textContent = data.response_time + 'ms';
+            }
+        }
+
+        // Initialize charts
+        function initializeCharts() {
+            // Attack trends chart
+            const attackCtx = document.getElementById('attackChart').getContext('2d');
+            new Chart(attackCtx, {
+                type: 'line',
+                data: {
+                    labels: ['00:00', '04:00', '08:00', '12:00', '16:00', '20:00', '24:00'],
+                    datasets: [{
+                        label: 'Attacks Blocked',
+                        data: [12, 19, 3, 5, 2, 3, 8],
+                        borderColor: 'rgb(239, 68, 68)',
+                        backgroundColor: 'rgba(239, 68, 68, 0.1)',
+                        tension: 0.1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    scales: {
+                        y: {
+                            beginAtZero: true
+                        }
+                    }
+                }
+            });
+
+            // Traffic distribution chart
+            const trafficCtx = document.getElementById('trafficChart').getContext('2d');
+            new Chart(trafficCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Legitimate', 'Blocked', 'Challenged'],
+                    datasets: [{
+                        data: [85, 10, 5],
+                        backgroundColor: [
+                            'rgb(34, 197, 94)',
+                            'rgb(239, 68, 68)',
+                            'rgb(245, 158, 11)'
+                        ]
+                    }]
+                },
+                options: {
+                    responsive: true
+                }
+            });
+        }
+
+        // Start real-time updates
+        function startRealTimeUpdates() {
+            setInterval(loadDashboardData, 30000); // Update every 30 seconds
+        }
+
+        // Toggle API key visibility
+        function toggleApiKey() {
+            const input = document.getElementById('api-key-display');
+            if (apiKeyVisible) {
+                input.type = 'password';
+                input.value = 'dg_****************************';
+            } else {
+                input.type = 'text';
+                input.value = localStorage.getItem('ddos_guard_api_key') || '';
+            }
+            apiKeyVisible = !apiKeyVisible;
+        }
+
+        // Copy API key to clipboard
+        function copyApiKey() {
+            const apiKey = localStorage.getItem('ddos_guard_api_key');
+            if (apiKey) {
+                navigator.clipboard.writeText(apiKey).then(() => {
+                    alert('API key copied to clipboard!');
+                });
+            }
+        }
+
+        // Logout function
+        function logout() {
+            localStorage.removeItem('ddos_guard_token');
+            localStorage.removeItem('ddos_guard_customer_id');
+            localStorage.removeItem('ddos_guard_api_key');
+            window.location.href = 'index.html';
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,161 @@
+# DDoS Guard Proxy - Docker Compose Configuration
+# Deploy the proxy anywhere with: docker-compose up
+
+version: '3.8'
+
+services:
+  # Main DDoS Guard Proxy
+  ddos-guard-proxy:
+    build:
+      context: .
+      dockerfile: Dockerfile.proxy
+    container_name: ddos-guard-proxy
+    restart: unless-stopped
+    
+    # Port mapping
+    ports:
+      - "80:80"       # HTTP proxy port
+      - "443:443"     # HTTPS proxy port (if SSL configured)
+      - "5000:5000"   # Management dashboard
+    
+    # Environment variables
+    environment:
+      - LOG_LEVEL=INFO
+      - PROXY_HOST=0.0.0.0
+      - PROXY_PORT=80
+      - PROXY_SSL_PORT=443
+      - DASHBOARD_HOST=0.0.0.0
+      - DASHBOARD_PORT=5000
+      - DASHBOARD_ENABLED=true
+      
+      # Security settings
+      - SECRET_KEY=change-this-in-production
+      - DASH_ADMIN_USER=admin
+      - DASH_ADMIN_PASS=secure-password-123
+      
+      # Threat detection thresholds
+      - BLOCK_THREAT_SCORE=0.8
+      - CHALLENGE_THREAT_SCORE=0.5
+      - MONITOR_THREAT_SCORE=0.3
+      
+      # Rate limiting
+      - RATE_LIMIT_PER_IP=100
+      - RATE_LIMIT_PER_IP_PATH=20
+      - RATE_LIMIT_GLOBAL=10000
+      - RATE_LIMIT_SUBNET=500
+      
+      # Geographic filtering (optional)
+      - BLOCKED_COUNTRIES=CN,RU,KP,IR
+      - SUSPICIOUS_COUNTRIES=CN,RU,KP,IR
+    
+    # Volume mounts
+    volumes:
+      - ./config:/app/config:ro               # Configuration files
+      - ./ssl:/app/ssl:ro                     # SSL certificates (if using HTTPS)
+      - ddos_logs:/app/logs                   # Persistent logs
+      - ddos_data:/app/data                   # Persistent data
+    
+    # Network configuration
+    networks:
+      - ddos-network
+    
+    # Health check
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:5000/api/stats"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+    
+    # Resource limits
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+          cpus: '1.0'
+        reservations:
+          memory: 512M
+          cpus: '0.5'
+
+  # Example backend application (for testing)
+  backend-app:
+    image: nginx:alpine
+    container_name: backend-app
+    restart: unless-stopped
+    
+    # Internal port only (accessed via proxy)
+    expose:
+      - "80"
+    
+    # Custom nginx config for testing
+    volumes:
+      - ./examples/nginx.conf:/etc/nginx/nginx.conf:ro
+    
+    networks:
+      - ddos-network
+    
+    # Simple health check endpoint
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # Redis for caching and session storage (optional)
+  redis:
+    image: redis:7-alpine
+    container_name: ddos-redis
+    restart: unless-stopped
+    
+    # Internal access only
+    expose:
+      - "6379"
+    
+    # Persistent storage
+    volumes:
+      - redis_data:/data
+    
+    networks:
+      - ddos-network
+    
+    # Redis configuration
+    command: redis-server --appendonly yes --maxmemory 256mb --maxmemory-policy allkeys-lru
+    
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+# Network configuration
+networks:
+  ddos-network:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.20.0.0/16
+
+# Persistent volumes
+volumes:
+  ddos_logs:
+    driver: local
+  ddos_data:
+    driver: local
+  redis_data:
+    driver: local
+
+# Example usage:
+# 
+# 1. Basic deployment:
+#    docker-compose up -d
+# 
+# 2. With custom config:
+#    mkdir -p config ssl
+#    cp examples/proxy_config.yaml config/
+#    docker-compose up -d
+# 
+# 3. Production deployment:
+#    docker-compose -f docker-compose.yml -f docker-compose.prod.yml up -d
+# 
+# 4. Scale the proxy:
+#    docker-compose up -d --scale ddos-guard-proxy=3

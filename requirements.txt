@@ -8,13 +8,13 @@ python-dotenv>=1.0.1
 # Proxy and Networking
 aiohttp>=3.9.0
 aiofiles>=23.0.0
-uvloop>=0.19.0
+# uvloop>=0.19.0
 httpx>=0.25.0
 
 # Security and Rate Limiting
 cryptography>=41.0.0
 PyJWT>=2.8.0
-limiter>=3.0.0
+limits>=3.0.0
 
 # Data Processing and Analytics
 psutil>=5.9.0
